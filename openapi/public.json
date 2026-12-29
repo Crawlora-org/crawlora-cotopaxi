@@ -1,0 +1,3977 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "error_code": {
+          "description": "ErrorCode is a stable text code for the failure. Only errors have it.",
+          "type": "string"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        },
+        "retryable": {
+          "description": "Retryable tells whether the same request may succeed later without a change. Only errors have it.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionItem": {
+      "properties": {
+        "body_html": {
+          "description": "Collection description exactly as the merchant's body_html carries it\n(raw HTML), returned as the upstream gives it.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Collection description as plain text.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the collection, for example `mens`.",
+          "example": "mens",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify collection id.",
+          "example": "278435758160",
+          "type": "string"
+        },
+        "products_count": {
+          "description": "Number of products in the collection. Omitted for headless storefronts.",
+          "example": 24,
+          "type": "integer"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Collection name as shown on the storefront.",
+          "example": "Men",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront page URL of the collection.",
+          "example": "https://www.allbirds.com/collections/mens",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionProductsResponse": {
+      "properties": {
+        "collection": {
+          "description": "Handle of the collection the products belong to.",
+          "example": "mens",
+          "type": "string"
+        },
+        "facets": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "description": "Facets and FacetsStats are populated when TransportMode is ssr_embedded\nor storefront_filtered -- see the identical fields' doc comment on\nProductsResponse.",
+          "type": "object"
+        },
+        "facets_stats": {
+          "additionalProperties": {
+            "$ref": "#/definitions/shopify.FacetStat"
+          },
+          "description": "Lowest, highest and average value per numeric facet such as `price`. Present only when `transport_mode` is set.",
+          "type": "object"
+        },
+        "filters": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Facet filters applied, mapping each facet name to the values requested. Present only for headless storefronts.",
+          "type": "object"
+        },
+        "in_stock_only": {
+          "description": "Whether only in-stock products were requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum number of products returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "max_price": {
+          "description": "Maximum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "min_price": {
+          "description": "Minimum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "product_type": {
+          "description": "Product types the results were filtered to. Present only when `transport_mode` is `storefront_filtered`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "products": {
+          "description": "Products on this page, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "sort": {
+          "description": "Sort and Filters echo back the effective sortBy/facet-filter query\nparams that were applied, present only when transport_mode is\nssr_embedded and the caller supplied at least one. Always omitted for\nthe classic transport (which rejects them as invalid params instead).",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "example": "sortLTH",
+          "type": "string"
+        },
+        "sort_by": {
+          "description": "SortBy, MinPrice, MaxPrice, ProductType, InStockOnly, and\nVariantOptions echo back the effective storefront-filtering params\nthat were applied -- see the identical fields' doc comment on\nProductsResponse.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "example": "price-ascending",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "total_items": {
+          "description": "TotalItems and TotalPages are populated only when TransportMode is\nssr_embedded, from the storefront's own embedded search-result\npagination metadata.",
+          "example": 184,
+          "type": "integer"
+        },
+        "total_pages": {
+          "description": "Total number of result pages. Present only for headless storefronts.",
+          "example": 4,
+          "type": "integer"
+        },
+        "transport_mode": {
+          "description": "Set to `ssr_embedded` for headless storefronts, or `storefront_filtered` when sort, price, product type, in-stock or variant filters were applied. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded",
+            "storefront_filtered"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        },
+        "variant_options": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Variant option filters applied, mapping an option name such as `size` to the values requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CollectionsResponse": {
+      "properties": {
+        "collections": {
+          "description": "Collections on this page, one item per collection.",
+          "items": {
+            "$ref": "#/definitions/shopify.CollectionItem"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "Maximum number of collections returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise. Titles are then derived from handles.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiCollectionBanner": {
+      "properties": {
+        "desktop_image": {
+          "type": "string"
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "logo_image": {
+          "type": "string"
+        },
+        "mobile_image": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiCollectionDetails": {
+      "properties": {
+        "banner": {
+          "$ref": "#/definitions/shopify.CotopaxiCollectionBanner"
+        },
+        "handle": {
+          "example": "mens-outerwear",
+          "type": "string"
+        },
+        "id": {
+          "example": "154691010621",
+          "type": "string"
+        },
+        "title": {
+          "example": "Men's Outerwear",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/collections/mens-outerwear",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiCollectionDetailsResponse": {
+      "properties": {
+        "collection": {
+          "$ref": "#/definitions/shopify.CotopaxiCollectionDetails"
+        },
+        "limit": {
+          "example": 20,
+          "type": "integer"
+        },
+        "page": {
+          "example": 1,
+          "type": "integer"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiCollectionProduct"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "example": "https://production-access-api.cotopaxi.com/collection/getCollectionByShopifyCollectionId/154691010621",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        },
+        "total_products": {
+          "example": 27,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiCollectionFiltersResponse": {
+      "properties": {
+        "collection_id": {
+          "example": "154691010621",
+          "type": "string"
+        },
+        "filters": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiFilter"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "example": "https://production-access-api.cotopaxi.com/filter/getFiltersByShopifyCollectionId/154691010621",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiCollectionProduct": {
+      "properties": {
+        "alternate_image": {
+          "type": "string"
+        },
+        "badge_color": {
+          "type": "string"
+        },
+        "badge_text": {
+          "type": "string"
+        },
+        "colorways": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiColorway"
+          },
+          "type": "array"
+        },
+        "compare_at_price": {
+          "example": 300,
+          "type": "number"
+        },
+        "created_at": {
+          "example": "2025-07-03T19:16:13.000Z",
+          "type": "string"
+        },
+        "currency": {
+          "example": "USD",
+          "type": "string"
+        },
+        "featured_image": {
+          "example": "https://cdn.shopify.com/s/files/1/0281/7544/files/fuego.png",
+          "type": "string"
+        },
+        "handle": {
+          "example": "fuego-down-hooded-jacket-mens-redesign",
+          "type": "string"
+        },
+        "has_sale_colorways": {
+          "example": false,
+          "type": "boolean"
+        },
+        "id": {
+          "example": "7658717118525",
+          "type": "string"
+        },
+        "in_stock": {
+          "example": true,
+          "type": "boolean"
+        },
+        "main_product_id": {
+          "example": "7658717118525",
+          "type": "string"
+        },
+        "max_price": {
+          "example": 300,
+          "type": "number"
+        },
+        "min_price": {
+          "example": 300,
+          "type": "number"
+        },
+        "notice_text": {
+          "type": "string"
+        },
+        "notice_title": {
+          "example": "Updated Fit",
+          "type": "string"
+        },
+        "one_of_a_kind": {
+          "example": false,
+          "type": "boolean"
+        },
+        "one_of_a_kind_type": {
+          "example": "choice",
+          "type": "string"
+        },
+        "product_type": {
+          "example": "Outerwear",
+          "type": "string"
+        },
+        "short_description": {
+          "type": "string"
+        },
+        "tags": {
+          "example": [
+            "act-hike"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "example": "Fuego Down Hooded Jacket - Men's",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/products/fuego-down-hooded-jacket-mens-redesign",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiColor": {
+      "properties": {
+        "display_name": {
+          "example": "Cotopaxi Black",
+          "type": "string"
+        },
+        "hex_code": {
+          "example": "#24272A",
+          "type": "string"
+        },
+        "name": {
+          "example": "Cotopaxi Black",
+          "type": "string"
+        },
+        "variant_names": {
+          "example": [
+            "Cotopaxi Black"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiColorsResponse": {
+      "properties": {
+        "colors": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiColor"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "example": "https://production-access-api.cotopaxi.com/colors/getColorsForStorefront",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        },
+        "total_colors": {
+          "example": 625,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiColorway": {
+      "properties": {
+        "available_quantity": {
+          "example": 91,
+          "type": "integer"
+        },
+        "back_order_message": {
+          "type": "string"
+        },
+        "back_ordered": {
+          "example": false,
+          "type": "boolean"
+        },
+        "color_family": {
+          "example": "Brown",
+          "type": "string"
+        },
+        "compare_at_price": {
+          "example": 140,
+          "type": "number"
+        },
+        "featured_image": {
+          "example": "https://cdn.shopify.com/s/files/1/0281/7544/files/rayu_700x.png",
+          "type": "string"
+        },
+        "hex_code": {
+          "example": "#D0C5B1",
+          "type": "string"
+        },
+        "images": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiImage"
+          },
+          "type": "array"
+        },
+        "in_stock": {
+          "example": true,
+          "type": "boolean"
+        },
+        "name": {
+          "example": "Cream",
+          "type": "string"
+        },
+        "on_sale": {
+          "example": false,
+          "type": "boolean"
+        },
+        "position": {
+          "example": 1,
+          "type": "integer"
+        },
+        "pre_order": {
+          "example": false,
+          "type": "boolean"
+        },
+        "price": {
+          "description": "Price is the lowest size price when sizes of a color differ.",
+          "example": 140,
+          "type": "number"
+        },
+        "sizes": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiSize"
+          },
+          "type": "array"
+        },
+        "slug": {
+          "example": "cream",
+          "type": "string"
+        },
+        "status": {
+          "description": "Status is the store's own label, for example Current, Sale, Final Sale.",
+          "example": "Current",
+          "type": "string"
+        },
+        "tags": {
+          "example": [
+            "Water Protection Rating: Waterproof"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiFilter": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "field": {
+          "example": "tags",
+          "type": "string"
+        },
+        "id": {
+          "example": "104",
+          "type": "string"
+        },
+        "level": {
+          "example": "product",
+          "type": "string"
+        },
+        "name": {
+          "example": "Features - Outerwear",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiFilterOption"
+          },
+          "type": "array"
+        },
+        "title": {
+          "example": "Features",
+          "type": "string"
+        },
+        "type": {
+          "example": "checkbox",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiFilterOption": {
+      "properties": {
+        "hex_code": {
+          "example": "#24272A",
+          "type": "string"
+        },
+        "label": {
+          "example": "Waterproof",
+          "type": "string"
+        },
+        "value": {
+          "example": "water protection rating: waterproof",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiImage": {
+      "properties": {
+        "alt": {
+          "example": "Rayu Rain Parka - Women's, Cream, Model Lola",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://cdn.shopify.com/s/files/1/0281/7544/files/rayu_1200x.png",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiNavigationGroup": {
+      "properties": {
+        "handle": {
+          "example": "allpa-travel-packs",
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiNavigationLink"
+          },
+          "type": "array"
+        },
+        "title": {
+          "example": "Travel Packs",
+          "type": "string"
+        },
+        "type": {
+          "example": "collection",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/collections/allpa-travel-packs",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiNavigationLink": {
+      "properties": {
+        "handle": {
+          "example": "allpa-travel-packs",
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "title": {
+          "example": "Travel Packs",
+          "type": "string"
+        },
+        "type": {
+          "example": "collection",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/collections/allpa-travel-packs",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiNavigationMenu": {
+      "properties": {
+        "groups": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiNavigationGroup"
+          },
+          "type": "array"
+        },
+        "handle": {
+          "example": "allpa-travel-packs",
+          "type": "string"
+        },
+        "id": {
+          "example": "3",
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "title": {
+          "example": "Travel Packs",
+          "type": "string"
+        },
+        "type": {
+          "example": "collection",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/collections/allpa-travel-packs",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiNavigationResponse": {
+      "properties": {
+        "menus": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiNavigationMenu"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "example": "https://production-access-api.cotopaxi.com/navigation/getNavigationLinksForStorefront",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiProductDetails": {
+      "properties": {
+        "available_quantity": {
+          "example": 399,
+          "type": "integer"
+        },
+        "badge_color": {
+          "type": "string"
+        },
+        "badge_text": {
+          "type": "string"
+        },
+        "colorways": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiColorway"
+          },
+          "type": "array"
+        },
+        "currency": {
+          "example": "USD",
+          "type": "string"
+        },
+        "featured_image": {
+          "example": "https://cdn.shopify.com/s/files/1/0281/7544/files/rayu.png",
+          "type": "string"
+        },
+        "handle": {
+          "example": "rayu-rain-parka-womens",
+          "type": "string"
+        },
+        "highlights": {
+          "example": [
+            "A longer rain jacket made with recycled materials"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "example": "7761784471613",
+          "type": "string"
+        },
+        "in_stock": {
+          "example": true,
+          "type": "boolean"
+        },
+        "info_tabs": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiSection"
+          },
+          "type": "array"
+        },
+        "lifestyle_images": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_price": {
+          "example": 140,
+          "type": "number"
+        },
+        "min_price": {
+          "example": 98,
+          "type": "number"
+        },
+        "product_type": {
+          "example": "Outerwear",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/definitions/shopify.CotopaxiSection"
+          },
+          "type": "array"
+        },
+        "tags": {
+          "example": [
+            "Water Protection Rating: Waterproof"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "example": "Rayu Rain Parka - Women's",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://www.cotopaxi.com/products/rayu-rain-parka-womens",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiProductDetailsResponse": {
+      "properties": {
+        "product": {
+          "$ref": "#/definitions/shopify.CotopaxiProductDetails"
+        },
+        "source_url": {
+          "example": "https://production-access-api.cotopaxi.com/product/getProductForStorefrontByProductId/7761784471613",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiSection": {
+      "properties": {
+        "embed_url": {
+          "type": "string"
+        },
+        "html": {
+          "example": "<ul><li>10k/10k waterproof &amp; breathability rating</li></ul>",
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "text": {
+          "example": "10k/10k waterproof & breathability rating",
+          "type": "string"
+        },
+        "title": {
+          "example": "Specs",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.CotopaxiSize": {
+      "properties": {
+        "available_quantity": {
+          "example": 12,
+          "type": "integer"
+        },
+        "barcode": {
+          "example": "196928222867",
+          "type": "string"
+        },
+        "in_stock": {
+          "example": true,
+          "type": "boolean"
+        },
+        "name": {
+          "example": "M",
+          "type": "string"
+        },
+        "price": {
+          "example": 140,
+          "type": "number"
+        },
+        "product_id": {
+          "description": "ProductID is the Shopify product that holds this variant. Sale colors\nare often a different product from the style's main one.",
+          "example": "7761784471613",
+          "type": "string"
+        },
+        "short_name": {
+          "example": "M",
+          "type": "string"
+        },
+        "sku": {
+          "example": "RRP-S26-CREAM-W-M",
+          "type": "string"
+        },
+        "slug": {
+          "example": "m",
+          "type": "string"
+        },
+        "title": {
+          "example": "Cream / M",
+          "type": "string"
+        },
+        "variant_id": {
+          "example": "42795726012477",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.FacetStat": {
+      "properties": {
+        "avg": {
+          "description": "Average value of the facet across the current results.",
+          "example": 56.46,
+          "type": "number"
+        },
+        "max": {
+          "description": "Highest value of the facet across the current results.",
+          "example": 85,
+          "type": "number"
+        },
+        "min": {
+          "description": "Lowest value of the facet across the current results.",
+          "example": 27,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ImageItem": {
+      "properties": {
+        "alt": {
+          "description": "Alternative text of the image.",
+          "example": "Product image",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "height": {
+          "description": "Image height in pixels.",
+          "example": 1600,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Shopify image id.",
+          "example": "36411373027408",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the image in the product's image list, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the image file.",
+          "example": "https://cdn.shopify.com/s/files/1/example.jpg",
+          "type": "string"
+        },
+        "variant_ids": {
+          "description": "Ids of the variants this image is attached to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "width": {
+          "description": "Image width in pixels.",
+          "example": 1600,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.OptionItem": {
+      "properties": {
+        "name": {
+          "description": "Option name, for example `Size`.",
+          "example": "Size",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the option on the product, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "values": {
+          "description": "Values the option can take, for example `S` or `M`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PageItem": {
+      "properties": {
+        "body_html": {
+          "description": "Body of the page exactly as Shopify's body_html carries it (raw HTML),\nreturned as the upstream gives it. Omitted for headless storefronts whose\npages are rendered from embedded SSR data.",
+          "type": "string"
+        },
+        "content": {
+          "description": "Body of the page as plain text.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the page, for example `accessibility`.",
+          "example": "accessibility",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify page id.",
+          "example": "54831906896",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Page title as shown on the storefront.",
+          "example": "Accessibility",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront URL of the page.",
+          "example": "https://www.allbirds.com/pages/accessibility",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PageResponse": {
+      "properties": {
+        "page": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/shopify.PageItem"
+            }
+          ],
+          "description": "The static page that was requested."
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.PagesResponse": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of pages returned per page of results.",
+          "example": 50,
+          "type": "integer"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "pages": {
+          "description": "Static pages on this page of results, one item per page.",
+          "items": {
+            "$ref": "#/definitions/shopify.PageItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "TransportMode is present only when the store required the\nembedded-SSR-JSON fallback transport. In this mode pages are\ndiscovered from the storefront's own pages sitemap rather than a\nlisting API: each item only carries handle/url/updated_at (no title\nor content) — call GET /shopify/pages/{handle} per handle for full\ncontent.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductItem": {
+      "properties": {
+        "available": {
+          "description": "Whether at least one variant is available to buy.",
+          "type": "boolean"
+        },
+        "body_html": {
+          "description": "Product description exactly as the merchant's body_html carries it (raw\nHTML), returned as the upstream gives it. Omitted when the storefront\nsends no body_html.",
+          "type": "string"
+        },
+        "canonical_colour": {
+          "description": "Main colour name the storefront groups the product under, for example `black`.",
+          "example": "black",
+          "type": "string"
+        },
+        "collection_tags": {
+          "description": "Collections the product is listed in, as the storefront labels them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "colour": {
+          "description": "The fields below are only populated when the product was resolved via\nthe embedded-SSR-JSON fallback transport (see ssr_fallback.go) and the\nsource page exposed this data; they are additive and never populated\nfor classic-store responses.",
+          "example": "black",
+          "type": "string"
+        },
+        "compare_at_price": {
+          "description": "Original price before discount, in `currency`. The highest compare-at price across variants.",
+          "example": 120,
+          "type": "number"
+        },
+        "condition": {
+          "description": "Condition is only populated for resale-marketplace search results\n(Fashionphile's AlgoliaSearch, Rebag's StorefrontSearch -- see\nsearch.go) whose catalog data exposes a condition grade. Never\npopulated for any other brand or endpoint in this family.",
+          "example": "Excellent",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "currency": {
+          "description": "ISO 4217 code of the currency the storefront answered in. It applies to\nevery price of the product, its variants included. Omitted when the\nstorefront does not name one; it is never guessed.",
+          "example": "USD",
+          "type": "string"
+        },
+        "description": {
+          "description": "Product description as plain text.",
+          "type": "string"
+        },
+        "discount_percentage": {
+          "description": "Discount currently applied to the product, as a percentage.",
+          "example": 20,
+          "type": "number"
+        },
+        "featured_image": {
+          "description": "URL of the product's main image.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "URL slug of the product, for example `mens-wool-runners`.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "id": {
+          "description": "Shopify product id.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images of the product, in the storefront's order.",
+          "items": {
+            "$ref": "#/definitions/shopify.ImageItem"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "description": "Badges the storefront shows on the product, for example `new`.",
+          "example": [
+            "new"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "options": {
+          "description": "Options the product varies by, such as size or colour.",
+          "items": {
+            "$ref": "#/definitions/shopify.OptionItem"
+          },
+          "type": "array"
+        },
+        "price": {
+          "description": "Current price in `currency`, for the store's home country. The lowest variant price when variants are listed.",
+          "example": 98,
+          "type": "number"
+        },
+        "product_type": {
+          "description": "Product type set by the merchant, for example `Shoes`.",
+          "example": "Shoes",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Time the record was published, as Shopify returns it.",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Average customer rating shown by the storefront.",
+          "example": 4.2,
+          "type": "number"
+        },
+        "rating_count": {
+          "description": "Number of customer ratings behind `rating`.",
+          "example": 1549,
+          "type": "integer"
+        },
+        "tags": {
+          "description": "Tags the merchant attached to the product.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Product name as shown on the storefront.",
+          "example": "Men's Wool Runners",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront page URL of the product.",
+          "example": "https://www.allbirds.com/products/mens-wool-runners",
+          "type": "string"
+        },
+        "variants": {
+          "description": "Purchasable variants of the product, such as each size and colour.",
+          "items": {
+            "$ref": "#/definitions/shopify.VariantItem"
+          },
+          "type": "array"
+        },
+        "vendor": {
+          "description": "Brand or vendor name set by the merchant.",
+          "example": "Allbirds",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductRecommendationsResponse": {
+      "properties": {
+        "handle": {
+          "description": "Handle of the product the recommendations are based on.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "intent": {
+          "description": "Recommendation type returned: `related` or `complementary`.",
+          "example": "related",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum number of recommended products returned.",
+          "example": 10,
+          "type": "integer"
+        },
+        "product_id": {
+          "description": "Shopify id of the product the recommendations are based on.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "products": {
+          "description": "Recommended products, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductResponse": {
+      "properties": {
+        "product": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/shopify.ProductItem"
+            }
+          ],
+          "description": "The requested product with its variants, options and images."
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReview": {
+      "properties": {
+        "answers": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewAnswer"
+          },
+          "type": "array"
+        },
+        "body": {
+          "example": "This is the perfect rain coat, the length is perfect.",
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "created_at": {
+          "example": "2026-11-07T16:47:09",
+          "type": "string"
+        },
+        "id": {
+          "example": "922114891",
+          "type": "string"
+        },
+        "incentive_type": {
+          "type": "string"
+        },
+        "incentivized": {
+          "example": false,
+          "type": "boolean"
+        },
+        "is_store_review": {
+          "description": "IsStoreReview marks a review about the store that Yotpo also shows on\nthis product.",
+          "example": false,
+          "type": "boolean"
+        },
+        "language": {
+          "example": "en",
+          "type": "string"
+        },
+        "media": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewMedia"
+          },
+          "type": "array"
+        },
+        "rating": {
+          "example": 5,
+          "type": "integer"
+        },
+        "reply": {
+          "$ref": "#/definitions/shopify.ProductReviewReply"
+        },
+        "reviewer_id": {
+          "example": "350537342",
+          "type": "string"
+        },
+        "reviewer_image": {
+          "description": "ReviewerImage is the reviewer's own profile picture when they set one.",
+          "type": "string"
+        },
+        "reviewer_name": {
+          "example": "Brianna K.",
+          "type": "string"
+        },
+        "reviewer_type": {
+          "example": "User",
+          "type": "string"
+        },
+        "sentiment": {
+          "example": 0.99,
+          "type": "number"
+        },
+        "title": {
+          "example": "Excellent quality",
+          "type": "string"
+        },
+        "topics": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewTopic"
+          },
+          "type": "array"
+        },
+        "variant": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Variant is the size and color the reviewer bought.",
+          "type": "object"
+        },
+        "verified_buyer": {
+          "example": true,
+          "type": "boolean"
+        },
+        "votes_down": {
+          "example": 0,
+          "type": "integer"
+        },
+        "votes_up": {
+          "example": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewAnswer": {
+      "properties": {
+        "answer": {
+          "example": "2",
+          "type": "string"
+        },
+        "question": {
+          "example": "Fit",
+          "type": "string"
+        },
+        "question_id": {
+          "example": "91708",
+          "type": "string"
+        },
+        "type": {
+          "example": "Size",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewFiltersResponse": {
+      "properties": {
+        "highlights": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewHighlight"
+          },
+          "type": "array"
+        },
+        "product_id": {
+          "example": "6640205725757",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewQuestion"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "example": "https://api-cdn.yotpo.com/v3/storefront",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        },
+        "summary": {
+          "example": "The Cielo Rain Jacket for men is praised for its stylish appearance and great fit.",
+          "type": "string"
+        },
+        "topic_summaries": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewTopicSummary"
+          },
+          "type": "array"
+        },
+        "topics": {
+          "example": [
+            "fit",
+            "size",
+            "pockets"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewHighlight": {
+      "properties": {
+        "review_id": {
+          "example": "524530501",
+          "type": "string"
+        },
+        "reviewer_name": {
+          "example": "Matt J.",
+          "type": "string"
+        },
+        "text": {
+          "example": "The material feels durable yet lightweight.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewMedia": {
+      "properties": {
+        "height": {
+          "example": 1080,
+          "type": "integer"
+        },
+        "id": {
+          "example": "720500936",
+          "type": "string"
+        },
+        "thumbnail_url": {
+          "type": "string"
+        },
+        "type": {
+          "example": "image",
+          "type": "string"
+        },
+        "url": {
+          "example": "https://cdn-yotpo-images-production.yotpo.com/Review/725419027/720500936/original.jpg",
+          "type": "string"
+        },
+        "width": {
+          "example": 1440,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewQuestion": {
+      "properties": {
+        "id": {
+          "example": "91708",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReviewQuestionOption"
+          },
+          "type": "array"
+        },
+        "question": {
+          "example": "Overall Fit",
+          "type": "string"
+        },
+        "title": {
+          "example": "Fit",
+          "type": "string"
+        },
+        "type": {
+          "example": "Size",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewQuestionOption": {
+      "properties": {
+        "label": {
+          "example": "True to size",
+          "type": "string"
+        },
+        "value": {
+          "example": "2",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewReply": {
+      "properties": {
+        "author": {
+          "example": "Cotopaxi",
+          "type": "string"
+        },
+        "body": {
+          "example": "Thanks for sharing your experience.",
+          "type": "string"
+        },
+        "created_at": {
+          "example": "2025-06-12T17:15:13",
+          "type": "string"
+        },
+        "id": {
+          "example": "44029494",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewSummary": {
+      "properties": {
+        "average_rating": {
+          "example": 4.24,
+          "type": "number"
+        },
+        "rating_distribution": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "total_reviews": {
+          "example": 21,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewTopic": {
+      "properties": {
+        "name": {
+          "example": "length",
+          "type": "string"
+        },
+        "sentence": {
+          "example": "This is the perfect rain coat, the length is perfect.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewTopicSummary": {
+      "properties": {
+        "average_sentiment": {
+          "example": 0.84,
+          "type": "number"
+        },
+        "coverage": {
+          "example": "26",
+          "type": "string"
+        },
+        "summary": {
+          "example": "A significant number of customers appreciated the great fit.",
+          "type": "string"
+        },
+        "title": {
+          "example": "Fit",
+          "type": "string"
+        },
+        "topic": {
+          "example": "fit",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductReviewsResponse": {
+      "properties": {
+        "limit": {
+          "example": 20,
+          "type": "integer"
+        },
+        "page": {
+          "example": 1,
+          "type": "integer"
+        },
+        "product_id": {
+          "example": "7761784471613",
+          "type": "string"
+        },
+        "product_name": {
+          "example": "Rayu Rain Parka - Women's",
+          "type": "string"
+        },
+        "reviews": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductReview"
+          },
+          "type": "array"
+        },
+        "sort": {
+          "example": "newest",
+          "type": "string"
+        },
+        "source_url": {
+          "example": "https://api-cdn.yotpo.com/v3/storefront",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.cotopaxi.com",
+          "type": "string"
+        },
+        "summary": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/shopify.ProductReviewSummary"
+            }
+          ],
+          "description": "Summary is returned only without filters; the feed leaves it out\notherwise."
+        },
+        "total_reviews": {
+          "description": "TotalReviews counts the reviews that match the filters.",
+          "example": 21,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.ProductsResponse": {
+      "properties": {
+        "facets": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "description": "Facets and FacetsStats are populated when TransportMode is ssr_embedded\n(from the storefront's own embedded search-index facet buckets) or\nstorefront_filtered (from the storefront's own Storefront Filtering\nsidebar -- Size/Color/etc. option facets, Product Type, and a \"price\"\nFacetsStats entry for the price-range slider's own min/max bounds).",
+          "type": "object"
+        },
+        "facets_stats": {
+          "additionalProperties": {
+            "$ref": "#/definitions/shopify.FacetStat"
+          },
+          "description": "Lowest, highest and average value per numeric facet such as `price`. Present only when `transport_mode` is set.",
+          "type": "object"
+        },
+        "filters": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Facet filters applied, mapping each facet name to the values requested. Present only for headless storefronts.",
+          "type": "object"
+        },
+        "in_stock_only": {
+          "description": "Whether only in-stock products were requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "boolean"
+        },
+        "limit": {
+          "description": "Maximum number of products returned per page.",
+          "example": 50,
+          "type": "integer"
+        },
+        "max_price": {
+          "description": "Maximum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "min_price": {
+          "description": "Minimum price filter applied. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "number"
+        },
+        "page": {
+          "description": "Page number returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "product_type": {
+          "description": "Product types the results were filtered to. Present only when `transport_mode` is `storefront_filtered`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "products": {
+          "description": "Products on this page, one item per product.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "sort": {
+          "description": "Sort and Filters echo back the effective sortBy/facet-filter query\nparams that were applied, present only when transport_mode is\nssr_embedded and the caller supplied at least one. Always omitted for\nthe classic transport (which rejects them as invalid params instead).",
+          "enum": [
+            "sortLTH",
+            "sortHTL",
+            "newest"
+          ],
+          "example": "sortLTH",
+          "type": "string"
+        },
+        "sort_by": {
+          "description": "SortBy, MinPrice, MaxPrice, ProductType, InStockOnly, and\nVariantOptions echo back the effective storefront-filtering params\nthat were applied, present only when transport_mode is\nstorefront_filtered.",
+          "enum": [
+            "manual",
+            "best-selling",
+            "title-ascending",
+            "title-descending",
+            "price-ascending",
+            "price-descending",
+            "created-ascending",
+            "created-descending"
+          ],
+          "example": "price-ascending",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "total_items": {
+          "description": "TotalItems and TotalPages are populated only when TransportMode is\nssr_embedded, from the storefront's own embedded search-result\npagination metadata.",
+          "example": 184,
+          "type": "integer"
+        },
+        "total_pages": {
+          "description": "Total number of result pages. Present only for headless storefronts.",
+          "example": 4,
+          "type": "integer"
+        },
+        "transport_mode": {
+          "description": "Set to `ssr_embedded` for headless storefronts, or `storefront_filtered` when sort, price, product type, in-stock or variant filters were applied. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded",
+            "storefront_filtered"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        },
+        "variant_options": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Variant option filters applied, mapping an option name such as `size` to the values requested. Present only when `transport_mode` is `storefront_filtered`.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SearchQueryItem": {
+      "properties": {
+        "text": {
+          "description": "Suggested search phrase.",
+          "example": "wool",
+          "type": "string"
+        },
+        "url": {
+          "description": "Storefront search results URL for the phrase.",
+          "example": "https://www.allbirds.com/search?q=wool",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SearchResponse": {
+      "properties": {
+        "availability": {
+          "description": "Availability is the availability filter that was applied (available,\nsold, or all). Only set by Fashionphile search.",
+          "example": "available",
+          "type": "string"
+        },
+        "condition": {
+          "example": "Excellent",
+          "type": "string"
+        },
+        "limit": {
+          "example": 20,
+          "type": "integer"
+        },
+        "page": {
+          "example": 1,
+          "type": "integer"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "query": {
+          "example": "chanel",
+          "type": "string"
+        },
+        "sort": {
+          "example": "relevance",
+          "type": "string"
+        },
+        "source_url": {
+          "example": "https://www.fashionphile.com",
+          "type": "string"
+        },
+        "store_url": {
+          "example": "https://www.fashionphile.com",
+          "type": "string"
+        },
+        "total_items": {
+          "description": "TotalItems for AlgoliaSearch is the exact number of products matching\nthe query and every filter (condition, vendor, availability); it does\nnot change with sort. For StorefrontSearch it is only the number of results the\nupstream Storefront API returned for this page's fetch window --\nShopify's search field does not expose a true total match count, so\nthis is not a reliable \"how many pages exist\" signal on that\ntransport; treat an empty Products page as the practical end of\nresults instead. With StorefrontSearchOption.PlainCatalog (Cotopaxi) it\nis the upstream's own match count.",
+          "example": 184,
+          "type": "integer"
+        },
+        "vendor": {
+          "example": "Chanel",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SearchSuggestResponse": {
+      "properties": {
+        "collections": {
+          "description": "Collections suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.CollectionItem"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "Maximum number of suggestions requested.",
+          "example": 10,
+          "type": "integer"
+        },
+        "products": {
+          "description": "Products suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.ProductItem"
+          },
+          "type": "array"
+        },
+        "queries": {
+          "description": "Search phrases suggested for the query.",
+          "items": {
+            "$ref": "#/definitions/shopify.SearchQueryItem"
+          },
+          "type": "array"
+        },
+        "query": {
+          "description": "Search text that was run.",
+          "example": "wool",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "types": {
+          "description": "Suggestion types returned: `product`, `collection` and `query`.",
+          "example": [
+            "product",
+            "collection",
+            "query"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapImage": {
+      "properties": {
+        "caption": {
+          "description": "Caption of the image listed in the sitemap.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the image listed in the sitemap.",
+          "example": "Men's Wool Runner",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the image file.",
+          "example": "https://cdn.shopify.com/example.png",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapIndexResponse": {
+      "properties": {
+        "sitemaps": {
+          "description": "Child sitemaps listed by the store's main sitemap.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapItem"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapItem": {
+      "properties": {
+        "loc": {
+          "description": "URL of the child sitemap file.",
+          "example": "https://www.allbirds.com/sitemap_products_1.xml",
+          "type": "string"
+        },
+        "type": {
+          "description": "Section the sitemap covers: `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapURLItem": {
+      "properties": {
+        "changefreq": {
+          "description": "Update frequency hint from the sitemap entry, for example `weekly`.",
+          "example": "weekly",
+          "type": "string"
+        },
+        "handle": {
+          "description": "Handle of the product, collection or page the URL points to.",
+          "example": "mens-wool-runners",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images listed for the URL in the sitemap.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapImage"
+          },
+          "type": "array"
+        },
+        "lastmod": {
+          "description": "Last modification time listed for the URL in the sitemap.",
+          "example": "2026-03-19T11:41:39-07:00",
+          "type": "string"
+        },
+        "loc": {
+          "description": "Storefront URL listed in the sitemap.",
+          "example": "https://www.allbirds.com/products/mens-wool-runners",
+          "type": "string"
+        },
+        "type": {
+          "description": "Section the URL belongs to: `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.SitemapURLsResponse": {
+      "properties": {
+        "limit": {
+          "description": "Maximum number of URL entries returned.",
+          "example": 50,
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "store_url": {
+          "description": "Base URL of the Shopify storefront that was queried.",
+          "example": "https://www.allbirds.com",
+          "type": "string"
+        },
+        "type": {
+          "description": "Sitemap section requested: `all`, `products`, `collections`, `pages`, `blogs`, `agentic_discovery` or `other`.",
+          "example": "products",
+          "type": "string"
+        },
+        "urls": {
+          "description": "URL entries from the matching sitemaps.",
+          "items": {
+            "$ref": "#/definitions/shopify.SitemapURLItem"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.StoreResponse": {
+      "properties": {
+        "city": {
+          "description": "City of the store's business address.",
+          "example": "San Francisco",
+          "type": "string"
+        },
+        "country": {
+          "description": "Country code of the store, for example `US`.",
+          "example": "US",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Currency code the store prices in, for example `USD`.",
+          "example": "USD",
+          "type": "string"
+        },
+        "description": {
+          "description": "Store description set by the merchant.",
+          "type": "string"
+        },
+        "domain": {
+          "description": "Domain of the storefront URL that was requested.",
+          "example": "www.gymshark.com",
+          "type": "string"
+        },
+        "myshopify_domain": {
+          "description": "The store's `myshopify.com` domain, for example `gymsharkusa.myshopify.com`.",
+          "example": "gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "name": {
+          "description": "Store name, for example `Allbirds`.",
+          "example": "Allbirds",
+          "type": "string"
+        },
+        "province": {
+          "description": "State or province of the store's business address.",
+          "example": "CA",
+          "type": "string"
+        },
+        "published_collections_count": {
+          "description": "Number of published collections in the store.",
+          "example": 42,
+          "type": "integer"
+        },
+        "published_products_count": {
+          "description": "Number of published products in the store.",
+          "example": 638,
+          "type": "integer"
+        },
+        "requested_url": {
+          "description": "Storefront URL that was requested.",
+          "example": "https://www.gymshark.com",
+          "type": "string"
+        },
+        "source_domain": {
+          "description": "Domain the store data was read from. It differs from `domain` when the store's `myshopify.com` domain is used.",
+          "example": "gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "example": "https://gymsharkusa.myshopify.com",
+          "type": "string"
+        },
+        "transport_mode": {
+          "description": "Set only for headless storefronts that do not expose Shopify's standard catalogue; the value is `ssr_embedded`. Omitted otherwise.",
+          "enum": [
+            "ssr_embedded"
+          ],
+          "example": "ssr_embedded",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopify.VariantItem": {
+      "properties": {
+        "available": {
+          "description": "Whether this variant is currently available to buy.",
+          "type": "boolean"
+        },
+        "barcode": {
+          "description": "Barcode of the variant, such as a UPC or EAN.",
+          "type": "string"
+        },
+        "compare_at_price": {
+          "description": "Original price before discount, in the product's `currency`.",
+          "example": 120,
+          "type": "number"
+        },
+        "created_at": {
+          "description": "Time the record was created, as Shopify returns it.",
+          "type": "string"
+        },
+        "featured_image": {
+          "description": "URL of the image shown for this variant.",
+          "type": "string"
+        },
+        "grams": {
+          "description": "Weight of the variant in grams.",
+          "example": 400,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Shopify variant id.",
+          "example": "34761278160941",
+          "type": "string"
+        },
+        "inventory_quantity": {
+          "description": "InventoryQuantity is only populated via the embedded-SSR-JSON fallback\ntransport (see ssr_fallback.go); classic-store responses never set it.",
+          "example": 24,
+          "type": "integer"
+        },
+        "option1": {
+          "description": "Value of the product's first option for this variant, for example a size.",
+          "type": "string"
+        },
+        "option2": {
+          "description": "Value of the product's second option for this variant.",
+          "type": "string"
+        },
+        "option3": {
+          "description": "Value of the product's third option for this variant.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Position of the variant in the product's variant list, starting at 1.",
+          "example": 1,
+          "type": "integer"
+        },
+        "price": {
+          "description": "Current price of the variant, in the product's `currency`.",
+          "example": 98,
+          "type": "number"
+        },
+        "product_id": {
+          "description": "Shopify id of the product the variant belongs to.",
+          "example": "6616124981328",
+          "type": "string"
+        },
+        "requires_shipping": {
+          "description": "Whether the variant is a physical item that needs shipping.",
+          "type": "boolean"
+        },
+        "sku": {
+          "description": "Merchant stock keeping unit code of the variant.",
+          "example": "A123",
+          "type": "string"
+        },
+        "taxable": {
+          "description": "Whether tax is charged on the variant.",
+          "type": "boolean"
+        },
+        "title": {
+          "description": "Variant name, for example `Natural Black / 10`.",
+          "example": "Natural Black / 10",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "Time the record was last updated, as Shopify returns it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.collectionProductsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CollectionProductsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.collectionsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CollectionsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.cotopaxiCollectionDetailsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CotopaxiCollectionDetailsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.cotopaxiCollectionFiltersResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CotopaxiCollectionFiltersResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.cotopaxiColorsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CotopaxiColorsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.cotopaxiNavigationResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CotopaxiNavigationResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.cotopaxiProductDetailsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.CotopaxiProductDetailsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.pageResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.PageResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.pagesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.PagesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.productRecommendationsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductRecommendationsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.productResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.productReviewFiltersResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductReviewFiltersResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.productReviewsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductReviewsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.productsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.ProductsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.searchResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SearchResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.searchSuggestResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SearchSuggestResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.sitemapIndexResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SitemapIndexResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.sitemapURLsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.SitemapURLsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "shopifybrands.storeResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/shopify.StoreResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/cotopaxi/collection-details/{collection_id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the products of one Cotopaxi collection with every color, its color family, and the number in stock for each size.",
+        "operationId": "cotopaxi-collection-details",
+        "parameters": [
+          {
+            "description": "Numeric Shopify collection id, from `/cotopaxi/collections`",
+            "in": "path",
+            "name": "collection_id",
+            "required": true,
+            "type": "string",
+            "x-example": "154691010621"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Products per page, defaults to 20 and supports up to 50",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 20
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.cotopaxiCollectionDetailsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi collection stock",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/collection-filters/{collection_id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the filters shown on one Cotopaxi collection page, such as warmth, waterproofing, capacity, activity and fabric. Each option has the product tag, size or color family it matches, which you can compare with `tags` and `colorways` from the collection details. A collection without filters returns an empty list.",
+        "operationId": "cotopaxi-collection-filters",
+        "parameters": [
+          {
+            "description": "Numeric Shopify collection id, from `/cotopaxi/collections`",
+            "in": "path",
+            "name": "collection_id",
+            "required": true,
+            "type": "string",
+            "x-example": "154691010621"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.cotopaxiCollectionFiltersResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi collection filters",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/collections": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Cotopaxi's collections (categories, activities, sales) with their ids and handles. A page past the end returns `200` with an empty collections array.",
+        "operationId": "cotopaxi-collections",
+        "parameters": [
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum collections, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.collectionsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi collections",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/collections/{handle}/products": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the products of one Cotopaxi collection by its `handle`, with every size and color as a variant and whether it can be bought now. Use `/cotopaxi/collection-details/{collection_id}` for stock counts.",
+        "operationId": "cotopaxi-collection-products",
+        "parameters": [
+          {
+            "description": "Collection handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "mens-outerwear"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum products, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.collectionProductsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi collection products",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/colors": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the store's color table: each color name with its hex code and the variant names that use it.",
+        "operationId": "cotopaxi-colors",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.cotopaxiColorsResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi colors",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/navigation": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Cotopaxi's store menu: Women, Men, Packs and the other top menus with their groups and links. Each link has the collection, page or product handle to use with the other endpoints.",
+        "operationId": "cotopaxi-navigation",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.cotopaxiNavigationResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the Cotopaxi store menu",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/pages": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists Cotopaxi static pages, with `page` (from 1) and `limit` (default 50, max 250). Each page has handle, title, URL, plain-text content and timestamps. If `transport_mode` is `ssr_embedded`, items carry only `handle`, `url` and `updated_at`, so fetch a single page for its content.",
+        "operationId": "cotopaxi-pages",
+        "parameters": [
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum static pages, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.pagesResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi static pages",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/pages/{handle}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one Cotopaxi static page by its `handle`: id, title, URL, plain-text content, and created, published and updated times. A missing handle returns 404. When `transport_mode` is `ssr_embedded`, `id` is omitted and the content is plain text taken from the page's rich-text blocks.",
+        "operationId": "cotopaxi-page",
+        "parameters": [
+          {
+            "description": "Page handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "shipping"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.pageResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Cotopaxi static page",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/product-details/{product_id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one Cotopaxi style with all its colors in one record, including sale colors the store keeps as separate products. Every size has its variant id, SKU, price and number in stock. Also returns the fabric, waterproof rating and feature text of the product page.",
+        "operationId": "cotopaxi-product-details",
+        "parameters": [
+          {
+            "description": "Numeric Shopify product id, from the id field of the other Cotopaxi endpoints",
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "type": "string",
+            "x-example": "7761784471613"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.cotopaxiProductDetailsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Cotopaxi stock and fabric details",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/products": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Cotopaxi's product catalog page by page, with every size and color as a variant: id, SKU, price and whether it can be bought now. A page past the end returns `200` with an empty products array.",
+        "operationId": "cotopaxi-products",
+        "parameters": [
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Maximum products, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.productsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi products",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/products/{handle}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one Cotopaxi product by its `handle` (the last part of its URL), with every size and color as a variant: id, SKU, price and whether it can be bought now. `available` on the product is true when any variant is, so read the variant for one size. Use `/cotopaxi/product-details/{product_id}` for stock counts and fabric details.",
+        "operationId": "cotopaxi-product",
+        "parameters": [
+          {
+            "description": "Product handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "rayu-rain-parka-womens"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Cotopaxi product",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/products/{handle}/recommendations": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the products Cotopaxi's store recommends next to one product.",
+        "operationId": "cotopaxi-product-recommendations",
+        "parameters": [
+          {
+            "description": "Product handle",
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "rayu-rain-parka-womens"
+          },
+          {
+            "description": "Maximum products, defaults to 10 and supports up to 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 10
+          },
+          {
+            "description": "Recommendation intent. Allowed values: related, complementary",
+            "enum": [
+              "related",
+              "complementary"
+            ],
+            "in": "query",
+            "name": "intent",
+            "type": "string",
+            "x-example": "related"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.productRecommendationsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi product recommendations",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns customer reviews of one Cotopaxi product, or of the store when `product_id` is left out. Reviews have the rating, text, size and color bought, fit answers, photos and the store's reply. Without filters the response also has the average rating and the count for each star.",
+        "operationId": "cotopaxi-reviews",
+        "parameters": [
+          {
+            "description": "Numeric Shopify product id. Leave out for reviews of the store itself",
+            "in": "query",
+            "name": "product_id",
+            "type": "string",
+            "x-example": "6640205725757"
+          },
+          {
+            "description": "Sort order, defaults to newest. Allowed values: relevance, newest, highest_rating, lowest_rating, with_media, verified",
+            "enum": [
+              "relevance",
+              "newest",
+              "highest_rating",
+              "lowest_rating",
+              "with_media",
+              "verified"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string",
+            "x-example": "newest"
+          },
+          {
+            "description": "Star ratings to keep, comma-separated. Allowed values: 1, 2, 3, 4, 5",
+            "in": "query",
+            "name": "rating",
+            "type": "string",
+            "x-example": "4,5"
+          },
+          {
+            "description": "Text the review must contain, up to 200 characters",
+            "in": "query",
+            "name": "q",
+            "type": "string",
+            "x-example": "zipper"
+          },
+          {
+            "description": "Topics the review must mention, comma-separated, from `/cotopaxi/reviews/filters`",
+            "in": "query",
+            "name": "topics",
+            "type": "string",
+            "x-example": "fit"
+          },
+          {
+            "description": "Size bought, exactly as in the reviews",
+            "in": "query",
+            "name": "size",
+            "type": "string",
+            "x-example": "M"
+          },
+          {
+            "description": "Color bought, exactly as in the reviews",
+            "in": "query",
+            "name": "color",
+            "type": "string",
+            "x-example": "All Black"
+          },
+          {
+            "description": "Keep only reviews with photos or videos",
+            "in": "query",
+            "name": "with_media",
+            "type": "boolean",
+            "x-example": false
+          },
+          {
+            "description": "Id of a review question, from `/cotopaxi/reviews/filters`. Use with `answer`",
+            "in": "query",
+            "name": "question_id",
+            "type": "string",
+            "x-example": "91708"
+          },
+          {
+            "description": "Answer to keep for `question_id`: an option value from `/cotopaxi/reviews/filters`",
+            "in": "query",
+            "name": "answer",
+            "type": "string",
+            "x-example": "2"
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Reviews per page, defaults to 20 and supports up to 100",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 20
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.productReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi reviews",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/reviews/filters": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the topics and review questions (fit, length, height, body shape) that `/cotopaxi/reviews` can filter one product by, with the accepted answers. Also returns the written summary of the product's reviews when it has one.",
+        "operationId": "cotopaxi-review-filters",
+        "parameters": [
+          {
+            "description": "Numeric Shopify product id",
+            "in": "query",
+            "name": "product_id",
+            "required": true,
+            "type": "string",
+            "x-example": "6640205725757"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.productReviewFiltersResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi review filters",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Searches Cotopaxi's store and returns ranked products with the total number of matches. `available` says whether any size can be bought now. A price range keeps products with at least one variant in the range.",
+        "operationId": "cotopaxi-search",
+        "parameters": [
+          {
+            "description": "Search text, up to 200 characters",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "rain jacket"
+          },
+          {
+            "description": "Sort order, defaults to relevance. Allowed values: relevance, price_asc, price_desc",
+            "enum": [
+              "relevance",
+              "price_asc",
+              "price_desc"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string",
+            "x-example": "relevance"
+          },
+          {
+            "description": "Lowest variant price in US dollars",
+            "in": "query",
+            "name": "min_price",
+            "type": "number",
+            "x-example": 50
+          },
+          {
+            "description": "Highest variant price in US dollars",
+            "in": "query",
+            "name": "max_price",
+            "type": "number",
+            "x-example": 150
+          },
+          {
+            "description": "1-based page, defaults to 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Products per page, defaults to 20 and supports up to 50. page times limit must not exceed 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 20
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.searchResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Cotopaxi products",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/search/suggest": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the products, collections and queries that Cotopaxi's search box suggests for a partial query. Use `/cotopaxi/search` for full, paged results.",
+        "operationId": "cotopaxi-search-suggest",
+        "parameters": [
+          {
+            "description": "Search query",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "rain jacket"
+          },
+          {
+            "description": "Comma-separated suggestion types. Allowed values: product, collection, query",
+            "in": "query",
+            "name": "types",
+            "type": "string",
+            "x-example": "product,collection,query"
+          },
+          {
+            "description": "Maximum results per type, defaults to 10 and supports up to 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 10
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.searchSuggestResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Cotopaxi search suggestions",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/sitemap/urls": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns URLs from Cotopaxi's sitemaps, for products, collections, pages or all of them.",
+        "operationId": "cotopaxi-sitemap-urls",
+        "parameters": [
+          {
+            "description": "Sitemap type. Allowed values: all, products, collections, pages, blogs, agentic_discovery, other",
+            "enum": [
+              "all",
+              "products",
+              "collections",
+              "pages",
+              "blogs",
+              "agentic_discovery",
+              "other"
+            ],
+            "in": "query",
+            "name": "type",
+            "type": "string",
+            "x-example": "products"
+          },
+          {
+            "description": "Maximum URL entries, defaults to 50 and supports up to 250",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "x-example": 50
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.sitemapURLsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi sitemap URLs",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/sitemaps": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the child sitemaps in Cotopaxi's sitemap index, each with its type.",
+        "operationId": "cotopaxi-sitemaps",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.sitemapIndexResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Cotopaxi sitemaps",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    },
+    "/cotopaxi/store": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the Cotopaxi store's name, domain, country, currency and its number of published products and collections.",
+        "operationId": "cotopaxi-store",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shopifybrands.storeResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Cotopaxi store metadata",
+        "tags": [
+          "cotopaxi"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "cotopaxi"
+    }
+  ]
+}
